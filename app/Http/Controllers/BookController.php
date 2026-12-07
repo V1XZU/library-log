@@ -12,84 +12,112 @@ class BookController extends Controller
     private function rules(?Book $book = null): array
     {
         return [
-            'title'            => 'required|string|max:255',
-            'author'           => 'required|string|max:255',
-            'isbn'             => ['required', 'string', 'max:20', Rule::unique('books', 'isbn')->ignore($book?->id)], // isbn must be unique
-            'category'         => 'required|string|max:100',
+            'title' => 'required|string|max:255',
+            'author' => 'required|string|max:255',
+            'isbn' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique('books', 'isbn')->ignore($book?->id),
+            ],
+            'category' => 'required|string|max:255',
             'copies_available' => 'required|integer|min:0',
         ];
     }
 
     public function index(Request $request)
     {
-        $books = Book::query()
-            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w
-                ->where('title', 'like', "%{$s}%")
-                ->orWhere('author', 'like', "%{$s}%")
-                ->orWhere('isbn', 'like', "%{$s}%")))
-            ->when($request->category, fn ($q, $c) => $q->where('category', $c))
-            ->orderBy('title')
-            ->get();
+        $query = Book::query();
 
-        $stats = [
-            'titles'  => Book::count(),
-            'copies'  => Book::sum('copies_available'),
-            'out'     => Borrowing::unreturned()->count(),
-            'overdue' => Borrowing::overdue()->count(),
-        ];
+        if ($request->filled('q')) {
+            $search = $request->q;
 
-        $categories = Book::orderBy('category')->distinct()->pluck('category');
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('author', 'like', "%{$search}%")
+                    ->orWhere('isbn', 'like', "%{$search}%");
+            });
+        }
 
-        return view('books.index', compact('books', 'stats', 'categories'));
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
+
+        $books = $query->orderBy('title')->paginate(10);
+
+        $categories = Book::select('category')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
+
+        $totalBooks = Book::count();
+
+        $totalBorrowed = Borrowing::whereNull('returned_at')->count();
+
+        $overdueBooks = Borrowing::whereNull('returned_at')
+            ->whereDate('due_date', '<', now())
+            ->count();
+
+        return view('books.index', compact(
+            'books',
+            'categories',
+            'totalBooks',
+            'totalBorrowed',
+            'overdueBooks'
+        ));
     }
 
     public function create()
     {
-        $book = new Book(['copies_available' => 1]);
-        $categories = Book::orderBy('category')->distinct()->pluck('category');
+        $book = new Book([
+            'copies_available' => 1,
+        ]);
 
-        return view('books.create', compact('book', 'categories'));
+        return view('books.create', compact('book'));
     }
 
     public function store(Request $request)
     {
-        $book = Book::create($request->validate($this->rules()));
+        $validated = $request->validate($this->rules());
 
-        return redirect()->route('books.index')->with('success', "“{$book->title}” was added to the shelf.");
+        Book::create($validated);
+
+        return redirect()->route('books.index')
+            ->with('success', 'Book added successfully.');
     }
 
     public function show(Book $book)
     {
-        $book->load(['borrowings' => fn ($q) => $q->latest('borrowed_at')->latest('id')]);
+        $book->load('borrowings');
 
         return view('books.show', compact('book'));
     }
 
     public function edit(Book $book)
     {
-        $categories = Book::orderBy('category')->distinct()->pluck('category');
-
-        return view('books.edit', compact('book', 'categories'));
+        return view('books.edit', compact('book'));
     }
 
     public function update(Request $request, Book $book)
     {
-        $book->update($request->validate($this->rules($book)));
+        $validated = $request->validate($this->rules($book));
 
-        return redirect()->route('books.index')->with('success', "“{$book->title}” was updated.");
+        $book->update($validated);
+
+        return redirect()->route('books.index')
+            ->with('success', 'Book updated successfully.');
     }
 
     public function destroy(Book $book)
     {
-        // can't delete if still borrowed
-        if ($book->hasUnreturnedBorrowings()) {
+        if ($book->borrowings()->whereNull('returned_at')->exists()) {
             return redirect()->route('books.index')
-                ->with('error', "Can't delete “{$book->title}” — it still has unreturned borrowings.");
+                ->with('error', 'Cannot delete a book with unreturned borrowings.');
         }
 
-        $title = $book->title;
         $book->delete();
 
-        return redirect()->route('books.index')->with('success', "“{$title}” was deleted.");
+        return redirect()->route('books.index')
+            ->with('success', 'Book deleted successfully.');
     }
 }

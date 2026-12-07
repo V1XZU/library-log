@@ -1,64 +1,130 @@
-@extends('layouts.app')
-@section('title', 'Books')
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Library Management System</title>
+</head>
+<body>
 
-@section('content')
-<div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
-    <div>
-        <h1 class="mb-0">The Shelf</h1>
-        <div class="text-muted">Every title in the library, at a glance.</div>
-    </div>
-    <a href="{{ route('books.create') }}" class="btn btn-pine">+ Add a book</a>
-</div>
+    <h1>Library Management System</h1>
 
-<div class="row g-3 mb-4">
-    <div class="col-6 col-md-3"><div class="paper stat"><div class="n">{{ $stats['titles'] }}</div><small class="text-muted">Titles</small></div></div>
-    <div class="col-6 col-md-3"><div class="paper stat"><div class="n">{{ $stats['copies'] }}</div><small class="text-muted">Copies on shelf</small></div></div>
-    <div class="col-6 col-md-3"><div class="paper stat"><div class="n">{{ $stats['out'] }}</div><small class="text-muted">Currently out</small></div></div>
-    <div class="col-6 col-md-3"><div class="paper stat" style="border-color:var(--rust)"><div class="n" style="color:var(--rust)">{{ $stats['overdue'] }}</div><small class="text-muted">Overdue</small></div></div>
-</div>
+    <h2>Dashboard</h2>
 
-<form method="GET" class="paper filterbar mb-3">
-    <div class="search">
-        <span class="ico">🔍</span>
-        <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Search title, author or ISBN…">
-    </div>
-    <select name="category" class="form-select">
-        <option value="">🏷️ All categories</option>
-        @foreach($categories as $c)<option value="{{ $c }}" @selected(request('category') === $c)>{{ $c }}</option>@endforeach
-    </select>
-    <button class="btn btn-pine">Filter</button>
-    <a href="{{ route('books.index') }}" class="btn btn-ghost">↺ Reset</a>
-</form>
+    <p>Total Books: {{ $totalBooks }}</p>
+    <p>Currently Borrowed: {{ $totalBorrowed }}</p>
+    <p>Overdue Books: {{ $overdueBooks }}</p>
 
-<div class="paper p-2 table-responsive">
-    <table class="table align-middle mb-0">
-        <thead><tr><th>Title</th><th>Author</th><th>Category</th><th class="text-center">Copies available</th><th class="text-end">Actions</th></tr></thead>
-        <tbody>
-        @forelse($books as $book)
+    <hr>
+
+    @if (session('success'))
+        <p>{{ session('success') }}</p>
+    @endif
+
+    @if (session('error'))
+        <p>{{ session('error') }}</p>
+    @endif
+
+    <h2>Book List</h2>
+
+    <a href="{{ route('books.create') }}">Add New Book</a>
+
+    <form action="{{ route('books.index') }}" method="GET">
+
+        <input
+            type="text"
+            name="q"
+            placeholder="Search title, author, or ISBN"
+            value="{{ request('q') }}"
+        >
+
+        <select name="category">
+            <option value="">All Categories</option>
+
+            @foreach ($categories as $category)
+                <option value="{{ $category }}"
+                    {{ request('category') == $category ? 'selected' : '' }}>
+                    {{ $category }}
+                </option>
+            @endforeach
+        </select>
+
+        <button type="submit">Search</button>
+
+        <a href="{{ route('books.index') }}">Clear</a>
+
+    </form>
+
+    <br>
+
+    <table border="1" cellpadding="10">
+
+        <thead>
             <tr>
-                <td class="fw-semibold"><a class="book-link" href="{{ route('books.show', $book) }}">{{ $book->title }}</a></td>
-                <td>{{ $book->author }}</td>
-                <td><span class="chip" style="background:{{ $book->category_color }}">{{ $book->category }}</span></td>
-                <td class="text-center">
-                    @if($book->copies_available > 0)
-                        <span class="badge text-bg-success">{{ $book->copies_available }}</span>
-                    @else
-                        <span class="badge text-bg-danger">All out</span>
-                    @endif
-                </td>
-                <td class="text-end text-nowrap">
-                    <a href="{{ route('books.show', $book) }}" class="btn btn-sm btn-outline-dark">👁 View</a>
-                    <a href="{{ route('books.edit', $book) }}" class="btn btn-sm btn-outline-primary">✏️ Edit</a>
-                    <form action="{{ route('books.destroy', $book) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this book?')">
-                        @csrf @method('DELETE')
-                        <button class="btn btn-sm btn-outline-danger">🗑 Delete</button>
-                    </form>
-                </td>
+                <th>Title</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Category</th>
+                <th>Available Copies</th>
+                <th>Actions</th>
             </tr>
-        @empty
-            <tr><td colspan="5" class="text-center text-muted py-5">No books found. 📚</td></tr>
-        @endforelse
+        </thead>
+
+        <tbody>
+
+            @forelse ($books as $book)
+
+                <tr>
+                    <td>{{ $book->title }}</td>
+                    <td>{{ $book->author }}</td>
+                    <td>{{ $book->isbn }}</td>
+                    <td>{{ $book->category }}</td>
+                    <td>{{ $book->copies_available }}</td>
+
+                    <td>
+
+                        <a href="{{ route('books.show', $book->id) }}">
+                            View
+                        </a>
+
+                        |
+
+                        <a href="{{ route('books.edit', $book->id) }}">
+                            Edit
+                        </a>
+
+                        |
+
+                        <form action="{{ route('books.destroy', $book->id) }}"
+                              method="POST"
+                              style="display:inline;">
+
+                            @csrf
+                            @method('DELETE')
+
+                            <button type="submit"
+                                onclick="return confirm('Are you sure you want to delete this book?')">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </td>
+                </tr>
+
+            @empty
+
+                <tr>
+                    <td colspan="6">No books found.</td>
+                </tr>
+
+            @endforelse
+
         </tbody>
+
     </table>
-</div>
-@endsection
+
+    <br>
+
+    {{ $books->links() }}
+
+</body>
+</html>
