@@ -13,7 +13,7 @@ A Laravel app for a school librarian to manage books and track borrowing, return
 
 # Setup
 ```bash
-git clone <your-repo-url> library-log
+git clone <repo-url> library-log
 cd library-log
 composer install
 cp .env.example .env
