@@ -1,61 +1,42 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Book Details</title>
-</head>
-<body>
+@extends('layouts.app')
+@section('title', $book->title)
 
-    <h1>Book Details</h1>
+@section('content')
+<a href="{{ route('books.index') }}" class="text-decoration-none">← Back to the shelf</a>
 
-    <a href="{{ route('books.index') }}">Back to Books</a>
+<div class="paper p-4 my-3">
+    <div class="d-flex justify-content-between flex-wrap gap-3">
+        <div>
+            <span class="chip" style="background:{{ $book->category_color }}">{{ $book->category }}</span>
+            <h1 class="mt-2 mb-0">{{ $book->title }}</h1>
+            <div class="text-muted">by {{ $book->author }} · ISBN {{ $book->isbn }}</div>
+        </div>
+        <div class="text-end">
+            <div class="text-muted small">Copies available</div>
+            <div class="stat n" style="font-family:Fraunces,serif;font-size:2.4rem">{{ $book->copies_available }}</div>
+            <a href="{{ route('books.edit', $book) }}" class="btn btn-outline-primary btn-sm">Edit</a>
+        </div>
+    </div>
+</div>
 
-    <hr>
-
-    <h2>{{ $book->title }}</h2>
-
-    <p><strong>Author:</strong> {{ $book->author }}</p>
-
-    <p><strong>ISBN:</strong> {{ $book->isbn }}</p>
-
-    <p><strong>Category:</strong> {{ $book->category }}</p>
-
-    <p><strong>Available Copies:</strong> {{ $book->copies_available }}</p>
-
-    <hr>
-
-    <h2>Borrowing Records</h2>
-
-    @forelse ($book->borrowings as $borrowing)
-
-        <p>
-            <strong>Borrower:</strong>
-            {{ $borrowing->borrower_name }}
-        </p>
-
-        <p>
-            <strong>Borrowed Date:</strong>
-            {{ $borrowing->borrowed_at }}
-        </p>
-
-        <p>
-            <strong>Due Date:</strong>
-            {{ $borrowing->due_date }}
-        </p>
-
-        <p>
-            <strong>Returned Date:</strong>
-            {{ $borrowing->returned_at ?? 'Not yet returned' }}
-        </p>
-
-        <hr>
-
-    @empty
-
-        <p>No borrowing records found for this book.</p>
-
-    @endforelse
-
-    <a href="{{ route('books.edit', $book->id) }}">Edit Book</a>
-
-</body>
-</html>
+<h3>Borrowing history</h3>
+<div class="paper p-2 table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Borrower</th><th>ID</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th></tr></thead>
+        <tbody>
+        @forelse($book->borrowings as $b)
+            <tr class="{{ $b->status === 'overdue' ? 'table-danger' : '' }}">
+                <td>{{ $b->borrower_name }}</td>
+                <td>{{ $b->borrower_id_number }}</td>
+                <td>{{ $b->borrowed_at->format('M d, Y') }}</td>
+                <td>{{ $b->due_date->format('M d, Y') }}</td>
+                <td>{{ $b->returned_at?->format('M d, Y') ?? '—' }}</td>
+                <td><span class="badge {{ $b->badge_class }}">{{ ucfirst($b->status) }}</span></td>
+            </tr>
+        @empty
+            <tr><td colspan="6" class="text-center text-muted py-4">Nobody has borrowed this book yet.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+</div>
+@endsection
