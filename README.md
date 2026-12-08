@@ -23,5 +23,11 @@ php artisan migrate:fresh --seed
 php artisan serve
 ```
 
-# Screenshots
 
+# Screenshots
+Day 2
+Screenshots/Day_2/Day_2-1.png
+Screenshots/Day_2/Day_2-2.png
+
+Day 3
+Screenshots/Day_3/Day_3.png
