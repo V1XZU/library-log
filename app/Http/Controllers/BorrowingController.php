@@ -47,6 +47,8 @@ class BorrowingController extends Controller
             'borrower_name'      => 'required|string|max:255',
             'borrower_id_number' => ['required', 'regex:/^(221|231|241|251|261)-[0-9]{5}$/'],
             'due_date'           => 'required|date|after:today', // must be after today
+        ], [
+            'borrower_id_number.regex' => 'Please enter a valid CSU ID number.',
         ]);
 
         $book = Book::findOrFail($data['book_id']);
