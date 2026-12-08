@@ -42,11 +42,15 @@ class BorrowingController extends Controller
 
     public function store(Request $request)
     {
+$request->merge(['borrower_id_number' => preg_replace('/[^0-9-]/', '', str_replace(['–', '—', '‑', '−'], '-', (string) $request->borrower_id_number))]);
+
         $data = $request->validate([
             'book_id'            => 'required|exists:books,id',
             'borrower_name'      => 'required|string|max:255',
-            'borrower_id_number' => 'required|string|max:50',
+            'borrower_id_number' => ['required', 'regex:/^(221|231|241|251|261)-[0-9]{5}$/'],
             'due_date'           => 'required|date|after:today', // must be after today
+        ], [
+            'borrower_id_number.regex' => 'Please enter a valid CSU ID number.',
         ]);
 
         $book = Book::findOrFail($data['book_id']);

@@ -299,6 +299,10 @@
                         Books
                     </a>
                 </li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('borrowings.create') ? 'active' : '' }}" href="{{ route('borrowings.create') }}">Borrow a Book</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('borrowings.index') ? 'active' : '' }}" href="{{ route('borrowings.index') }}">Borrowing Log
+                    @if(($overdueCount ?? 0) > 0)<span class="badge rounded-pill text-bg-danger ms-1">{{ $overdueCount }} overdue</span>@endif
+                </a></li>
             </ul>
         </div>
 

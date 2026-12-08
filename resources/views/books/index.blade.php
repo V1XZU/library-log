@@ -61,4 +61,4 @@
         </tbody>
     </table>
 </div>
-@endsectionS
+@endsection
