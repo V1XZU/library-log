@@ -8,10 +8,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --ink:#0F1114;      /* page bg */
-            --slate:#2A2F3A;    /* cards */
-            --steel:#515A6A;    /* borders */
-            --cream:#ece3cf;    /* text */
+            --ink:#0F1114;
+            --slate:#2A2F3A;
+            --steel:#515A6A;
+            --cream:#ece3cf;
             --mute:#9aa3b2;
             --pine:#1f5c46; --pine-hi:#3f9a77;   /* green + lighter green */
             --rust:#d9573f; --gold:#c8923a;
@@ -79,27 +79,11 @@
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="nav">
             <ul class="navbar-nav ms-auto gap-md-2">
-<<<<<<< HEAD
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('books.*') ? 'active' : '' }}"
-                       href="{{ route('books.index') }}">
-                        Books
-                    </a>
-                </li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('borrowings.create') ? 'active' : '' }}" href="{{ route('borrowings.create') }}">Borrow a Book</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('borrowings.index') ? 'active' : '' }}" href="{{ route('borrowings.index') }}">Borrowing Log
-                    @if(($overdueCount ?? 0) > 0)<span class="badge rounded-pill text-bg-danger ms-1">{{ $overdueCount }} overdue</span>@endif
-                </a></li>
-=======
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('books.*') ? 'active' : '' }}" href="{{ route('books.index') }}">Books</a></li>
-<<<<<<< HEAD
->>>>>>> 9a358db (Day 6: status filters, overdue highlight, navbar badge)
-=======
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('borrowings.create') ? 'active' : '' }}" href="{{ route('borrowings.create') }}">Borrow a Book</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('borrowings.index') ? 'active' : '' }}" href="{{ route('borrowings.index') }}">Borrowing Log
                     @if($overdueCount > 0)<span class="badge rounded-pill text-bg-danger ms-1">{{ $overdueCount }} overdue</span>@endif
                 </a></li>
->>>>>>> f184c3b (Day 6: status filters, overdue highlight, navbar badge)
             </ul>
         </div>
     </div>
