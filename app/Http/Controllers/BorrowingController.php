@@ -54,8 +54,7 @@ $request->merge(['borrower_id_number' => preg_replace('/[^0-9-]/', '', str_repla
         ]);
 
         $book = Book::findOrFail($data['book_id']);
-
-        // no copies left
+        
         if ($book->copies_available < 1) {
             return back()->withInput()->withErrors([
                 'book_id' => "No copies of “{$book->title}” are available right now.",
@@ -73,7 +72,6 @@ $request->merge(['borrower_id_number' => preg_replace('/[^0-9-]/', '', str_repla
 
     public function returnBook(Borrowing $borrowing)
     {
-        // already returned
         if ($borrowing->returned_at) {
             return back()->with('error', 'This book has already been returned.');
         }

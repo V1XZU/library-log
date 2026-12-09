@@ -92,7 +92,14 @@
                 </a></li>
 =======
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('books.*') ? 'active' : '' }}" href="{{ route('books.index') }}">Books</a></li>
+<<<<<<< HEAD
 >>>>>>> 9a358db (Day 6: status filters, overdue highlight, navbar badge)
+=======
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('borrowings.create') ? 'active' : '' }}" href="{{ route('borrowings.create') }}">Borrow a Book</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('borrowings.index') ? 'active' : '' }}" href="{{ route('borrowings.index') }}">Borrowing Log
+                    @if($overdueCount > 0)<span class="badge rounded-pill text-bg-danger ms-1">{{ $overdueCount }} overdue</span>@endif
+                </a></li>
+>>>>>>> f184c3b (Day 6: status filters, overdue highlight, navbar badge)
             </ul>
         </div>
     </div>
