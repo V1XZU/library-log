@@ -12,13 +12,21 @@ A Laravel app for a school librarian to manage books and track borrowing, return
 - Flash messages and per-field validation errors
 
 ## Setup
+
 git clone <your-repo-url> library-log
+
 cd library-log
+
 composer install
+
 cp .env.example .env
+
 php artisan key:generate
+
 touch database/database.sqlite   # if using SQLite (set DB_CONNECTION=sqlite in .env)
+
 php artisan migrate:fresh --seed
+
 php artisan serve
 
 ## Screenshots
