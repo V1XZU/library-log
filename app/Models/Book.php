@@ -5,31 +5,27 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 
 class Book extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'author', 'isbn', 'category', 'copies_available'];
+    protected $fillable = [
+        'title',
+        'author',
+        'isbn',
+        'category',
+        'copies_available',
+    ];
 
     public function borrowings(): HasMany
     {
         return $this->hasMany(Borrowing::class);
     }
 
-    public function scopeAvailable($query)
+    public function scopeAvailable(Builder $query): Builder
     {
         return $query->where('copies_available', '>', 0);
-    }
-
-    public function hasUnreturnedBorrowings(): bool
-    {
-        return $this->borrowings()->whereNull('returned_at')->exists();
-    }
-
-    public function getCategoryColorAttribute(): string
-    {
-        $palette = ['#1f5c46', '#b3402a', '#c8923a', '#3b5b8c', '#6b4a7a', '#2f7f8a'];
-        return $palette[crc32(strtolower($this->category)) % count($palette)];
     }
 }

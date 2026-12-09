@@ -9,10 +9,16 @@ class BookFactory extends Factory
     public function definition(): array
     {
         return [
-            'title'            => rtrim(fake()->unique()->sentence(3), '.'),
-            'author'           => fake()->name(),
-            'isbn'             => fake()->unique()->isbn13(),
-            'category'         => fake()->randomElement(['Fiction', 'Science', 'IT', 'History', 'Math', 'Fantasy']),
+            'title' => fake()->sentence(3),
+            'author' => fake()->name(),
+            'isbn' => fake()->unique()->numerify('978-###-#######'),
+            'category' => fake()->randomElement([
+                'Fiction',
+                'Science',
+                'Information Technology',
+                'History',
+                'Education'
+            ]),
             'copies_available' => fake()->numberBetween(1, 5),
         ];
     }

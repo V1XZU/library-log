@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::create('borrowings', function (Blueprint $table) {
@@ -12,7 +13,7 @@ return new class extends Migration {
             $table->foreignId('book_id')->constrained()->cascadeOnDelete();
             $table->string('borrower_name');
             $table->string('borrower_id_number');
-            $table->date('borrowed_at')->useCurrent();
+            $table->date('borrowed_at');
             $table->date('due_date');
             $table->date('returned_at')->nullable();
             $table->timestamps();

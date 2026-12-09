@@ -12,75 +12,127 @@ class BorrowingController extends Controller
     public function index(Request $request)
     {
         $status = $request->query('status', 'all');
-        if (! in_array($status, ['all', 'borrowed', 'overdue', 'returned'])) {
+
+        if (!in_array($status, ['all', 'borrowed', 'overdue', 'returned'])) {
             $status = 'all';
         }
 
-        $borrowings = Borrowing::with('book')
-            ->status($status)
-            ->latest('borrowed_at')
-            ->latest('id')
-            ->get();
+        $query = Borrowing::with('book');
+
+        if ($status === 'borrowed') {
+            $query->whereNull('returned_at')
+                ->whereDate('due_date', '>=', today());
+        } elseif ($status === 'overdue') {
+            $query->whereNull('returned_at')
+                ->whereDate('due_date', '<', today());
+        } elseif ($status === 'returned') {
+            $query->whereNotNull('returned_at');
+        }
+
+        $borrowings = $query->latest()->paginate(10)->withQueryString();
 
         $counts = [
-            'all'      => Borrowing::count(),
-            'borrowed' => Borrowing::borrowed()->count(),
-            'overdue'  => Borrowing::overdue()->count(),
-            'returned' => Borrowing::returned()->count(),
+            'all' => Borrowing::count(),
+
+            'borrowed' => Borrowing::whereNull('returned_at')
+                ->whereDate('due_date', '>=', today())
+                ->count(),
+
+            'overdue' => Borrowing::overdue()->count(),
+
+            'returned' => Borrowing::whereNotNull('returned_at')
+                ->count(),
         ];
 
-        return view('borrowings.index', compact('borrowings', 'status', 'counts'));
+        return view('borrowings.index', compact(
+            'borrowings',
+            'status',
+            'counts'
+        ));
     }
 
     public function create(Request $request)
     {
-        $books = Book::available()->orderBy('title')->get();
+        $books = Book::available()
+            ->orderBy('title')
+            ->get();
+
         $selected = $request->query('book_id');
 
-        return view('borrowings.create', compact('books', 'selected'));
+        return view('borrowings.create', compact(
+            'books',
+            'selected'
+        ));
     }
 
     public function store(Request $request)
     {
-$request->merge(['borrower_id_number' => preg_replace('/[^0-9-]/', '', str_replace(['–', '—', '‑', '−'], '-', (string) $request->borrower_id_number))]);
+        $validated = $request->validate([
+            'book_id' => 'required|exists:books,id',
 
-        $data = $request->validate([
-            'book_id'            => 'required|exists:books,id',
-            'borrower_name'      => 'required|string|max:255',
-            'borrower_id_number' => ['required', 'regex:/^(221|231|241|251|261)-[0-9]{5}$/'],
-            'due_date'           => 'required|date|after:today', // must be after today
-        ], [
-            'borrower_id_number.regex' => 'Please enter a valid CSU ID number.',
+            'borrower_name' => 'required|string|max:255',
+
+            'borrower_id_number' => 'required|string|max:100',
+
+            'due_date' => 'required|date|after:today',
         ]);
 
-        $book = Book::findOrFail($data['book_id']);
-        
-        if ($book->copies_available < 1) {
-            return back()->withInput()->withErrors([
-                'book_id' => "No copies of “{$book->title}” are available right now.",
-            ]);
-        }
+        DB::transaction(function () use ($validated) {
 
-        DB::transaction(function () use ($data, $book) {
-            Borrowing::create($data + ['borrowed_at' => today()]);
+            $book = Book::whereKey($validated['book_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($book->copies_available < 1) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'book_id' => 'This book has no available copies.',
+                ]);
+            }
+
+            Borrowing::create([
+                'book_id' => $book->id,
+                'borrower_name' => $validated['borrower_name'],
+                'borrower_id_number' => $validated['borrower_id_number'],
+                'borrowed_at' => today(),
+                'due_date' => $validated['due_date'],
+                'returned_at' => null,
+            ]);
+
             $book->decrement('copies_available');
         });
 
-        return redirect()->route('borrowings.index')
-            ->with('success', "“{$book->title}” was borrowed by {$data['borrower_name']}.");
+        return redirect()
+            ->route('borrowings.index')
+            ->with('success', 'Book borrowed successfully!');
     }
 
-    public function returnBook(Borrowing $borrowing)
+    public function returnBook($id)
     {
-        if ($borrowing->returned_at) {
-            return back()->with('error', 'This book has already been returned.');
-        }
+        DB::transaction(function () use ($id) {
 
-        DB::transaction(function () use ($borrowing) {
-            $borrowing->update(['returned_at' => today()]);
-            $borrowing->book->increment('copies_available');
+            $borrowing = Borrowing::whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($borrowing->returned_at !== null) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'borrowing' => 'This book has already been returned.',
+                ]);
+            }
+
+            $book = Book::whereKey($borrowing->book_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $borrowing->update([
+                'returned_at' => today(),
+            ]);
+
+            $book->increment('copies_available');
         });
 
-        return back()->with('success', "“{$borrowing->book->title}” was returned. Thanks, {$borrowing->borrower_name}!");
+        return redirect()
+            ->route('borrowings.index')
+            ->with('success', 'Book returned successfully!');
     }
 }
