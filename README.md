@@ -46,7 +46,7 @@ All screenshots are saved in the `screenshots` folder.
 
 **Borrowing Log**
 
-![Borrowing Log Page](screenshots/Borrowing_Log_Page.png)
+![Borrowing Log Page](screenshots/Borrowing_Log_Book_Page.png)
 
 **Returned Book**
 
@@ -54,4 +54,4 @@ All screenshots are saved in the `screenshots` folder.
 
 **Overdue**
 
-![Overdue Page](screenshots/Overdue_Page.png)
+![Overdue Page](screenshots/Overdue_Book_Page.png)
