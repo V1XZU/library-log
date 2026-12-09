@@ -32,11 +32,11 @@
 
 <div class="paper p-2 table-responsive">
     <table class="table align-middle mb-0">
-        <thead><tr><th>Title</th><th>Author</th><th>Category</th><th class="text-center">Copies available</th><th class="text-end">Actions</th></tr></thead>
+        <thead><tr><th>Title</th><th>Author</th><th>Category</th><th class="text-center">Copies available</th></tr></thead>
         <tbody>
         @forelse($books as $book)
             <tr>
-                <td class="fw-semibold"><a class="book-link" href="{{ route('books.show', $book) }}">{{ $book->title }}</a></td>
+                <td class="fw-semibold">{{ $book->title }}</td>
                 <td>{{ $book->author }}</td>
                 <td><span class="chip" style="background:{{ $book->category_color }}">{{ $book->category }}</span></td>
                 <td class="text-center">
@@ -46,17 +46,9 @@
                         <span class="badge text-bg-danger">All out</span>
                     @endif
                 </td>
-                <td class="text-end text-nowrap">
-                    <a href="{{ route('books.show', $book) }}" class="btn btn-sm btn-outline-dark">👁 View</a>
-                    <a href="{{ route('books.edit', $book) }}" class="btn btn-sm btn-outline-primary">✏️ Edit</a>
-                    <form action="{{ route('books.destroy', $book) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this book?')">
-                        @csrf @method('DELETE')
-                        <button class="btn btn-sm btn-outline-danger">🗑 Delete</button>
-                    </form>
-                </td>
             </tr>
         @empty
-            <tr><td colspan="5" class="text-center text-muted py-5">No books found. 📚</td></tr>
+            <tr><td colspan="4" class="text-center text-muted py-5">No books found. 📚</td></tr>
         @endforelse
         </tbody>
     </table>

@@ -22,13 +22,11 @@ class Book extends Model
         return $query->where('copies_available', '>', 0);
     }
 
-    // used when deleting a book
     public function hasUnreturnedBorrowings(): bool
     {
         return $this->borrowings()->whereNull('returned_at')->exists();
     }
 
-    // picks a color for the category chip
     public function getCategoryColorAttribute(): string
     {
         $palette = ['#1f5c46', '#b3402a', '#c8923a', '#3b5b8c', '#6b4a7a', '#2f7f8a'];
