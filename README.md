@@ -1,10 +1,10 @@
-# 📖 Folio — Library Book Borrowing Log
+📖 Folio — Library Book Borrowing Log
 
 A Laravel app for a school librarian to manage books and track borrowing, returns, and overdue items.
 
-**Group members:** Joem S. Mendez, Axl Jayne Monteroso
+Group members: Joem S. Mendez, Axl Jayne Monteroso
 
-# Features
+Features
 - Books CRUD with search + category filter and a live stats dashboard
 - Borrow / return with automatic copy counting
 - Borrowing log with status filter (All / Borrowed / Overdue / Returned), overdue rows in red, "days late / days left"
@@ -13,7 +13,7 @@ A Laravel app for a school librarian to manage books and track borrowing, return
 
 # Setup
 ```bash
-git clone <repo-url> library-log
+git clone <your-repo-url> library-log
 cd library-log
 composer install
 cp .env.example .env
@@ -23,5 +23,9 @@ php artisan migrate:fresh --seed
 php artisan serve
 ```
 
+
 # Screenshots
+Day 2
+Screenshots/Day_2/Day_2-1.png
+Screenshots/Day_2/Day_2-2.png
 
