@@ -15,4 +15,3 @@ Tick these off while testing in the browser.
 - [ ] Filters show the correct records
 - [ ] Book detail page shows its borrowing history
 - [ ] Success messages appear after every action
-
